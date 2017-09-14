@@ -38,7 +38,7 @@ class DContainer extends Container {
 
 Use this one if you like ES6 and modern features and don't care about creating one extra function context per call,
 
-```
+```ts
 //moves an item in an array to either the front or back
 export const PopTo = (isFront:boolean) => items => item => {
     const copy = items.concat();
