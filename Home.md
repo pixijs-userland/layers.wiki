@@ -1,5 +1,7 @@
 Welcome to the pixi-display wiki!
 
+### Here are some snippets
+
 If you want just simple sort inside the container, use this one:
 
 ```ts
@@ -32,6 +34,26 @@ class DContainer extends Container {
     }
   };
 }
+```
+
+Use this one if you like ES6 and modern features and don't care about creating one extra function context per call,
+
+```
+//moves an item in an array to either the front or back
+export const PopTo = (isFront:boolean) => items => item => {
+    const copy = items.concat();
+    const ret = copy.splice(copy.indexOf(item), 1);
+
+    return (isFront) ? copy.concat(ret) : ret.concat(copy);
+}
+export const PopToFront = PopTo(true);
+export const PopToBack = PopTo(false);
+
+
+//move item to back
+this.children = PopToBack (this.children) (target)
+//move item to front
+this.children = PopToFront (this.children) (target)
 ```
 
 As for sorting THROUGH the stage tree, use pixi-display or its newer branch, https://github.com/pixijs/pixi-display/tree/layers
