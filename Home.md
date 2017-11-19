@@ -1,7 +1,5 @@
 Welcome to the pixi-display wiki!
 
-### Here are some snippets
-
 ## User experience
 
 @bqvle
