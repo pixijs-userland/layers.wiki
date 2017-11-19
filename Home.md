@@ -57,3 +57,32 @@ this.children = PopToFront (this.children) (target)
 ```
 
 As for sorting THROUGH the stage tree, use pixi-display or its newer branch, https://github.com/pixijs/pixi-display/tree/layers
+
+## User experience
+
+@bqvle
+
+Yeah it's very handy. I don't see any good way of doing proper draw call optimization with 'pure' pixi. We need z-index or layers to do that. let's say you have a player container, you put everything into that container. including the name text (font atlas). you end up with "roughly" 3 draw calls. now add 10 players. since it'll render one player at a time you will end up with about 30 draw calls, switching between your spritesheet and font atlas.
+
+With pixi layers you could add 3 dedicated layers for your player rendering and do something like.
+
+```
+PlayerName.parentLayer = NameLayer;
+PlayerHealth.parentLayer = HealthLayer;
+PlayerBody.parentLayer = PlayerLayer;
+```
+
+So now we are back to 3 draw calls.
+1. render all bodies
+2. render all healthbars
+3. render all names
+
+Besides being great for optimization, layers adds some interesting possibilities as well.
+We have layers for normal particles, particles with blendmode "add" etc. so most of our particles happens in two draw calls. We also made a special layer for displacement. so adding `parentLayer = displacementLayer` would instantly make our sprite displace the stage. and we can use alpha to adjust the displacement amount.
+
+Check out this predator effect. all it does is render a "clone" of the tank in our displacement layer. then crossfade the alpha between the two tanks.
+
+![predator](https://user-images.githubusercontent.com/12952595/32996016-5852ebe4-cd7d-11e7-8947-e4a6bffc3789.gif)
+
+We are so heavily invested in pixi-layers that we wouldn't be able to migrate to v5 until layers work. Hopefully @GoodBoyDigital / @englercj (and everyone who has a vote in v5) will have a serious look at layers. It's really a great tool, and a missing feature. 
+
