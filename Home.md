@@ -114,6 +114,10 @@ class SContainer extends PIXI.Container {
       elem.oldZOrder = elem.zOrder;
     }
     
+    if (tmpChanged.length === 0) {
+      tmpOld.length = 0;
+      return;
+    }
     if (tmpChanged.length > 1) {
       tmpChanged.sort(awesomeCompare);
     }
