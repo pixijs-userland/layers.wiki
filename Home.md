@@ -28,9 +28,11 @@ Check out this predator effect. all it does is render a "clone" of the tank in o
 
 We are so heavily invested in pixi-layers that we wouldn't be able to migrate to v5 until layers work. Hopefully @GoodBoyDigital / @englercj (and everyone who has a vote in v5) will have a serious look at layers. It's really a great tool, and a missing feature. 
 
-### How to NOT use pixi-display
+## How to NOT use pixi-display
 
-If your project is simple enough and you dont need sorting THROUGH the stage tree, use simpler approaches. These snippets work with vanilla pixi.js :
+If your project is simple enough and you dont need sorting THROUGH the stage tree, use simpler approaches. These snippets work with vanilla pixi.js.
+
+### Simple insertion sort
 
 If you want just simple sort inside the container, use this one:
 
@@ -65,6 +67,8 @@ class DContainer extends Container {
   };
 }
 ```
+
+## Fast container sort
 
 That one is faster, it tracks changes and sorts only changed elements.
 
@@ -134,6 +138,79 @@ class SContainer extends PIXI.Container {
   }
 }
 ```
+
+Concat with this example to test it in pixi-examples:
+
+```js
+var app = new PIXI.Application(800, 600, {backgroundColor: 0x1099bb});
+document.body.appendChild(app.view);
+
+var texture_green = PIXI.Texture.fromImage('required/assets/bunnies/square_green.png');
+var bunnies = new SContainer();
+app.stage.addChild(bunnies);
+var FRONT = 10000;//FRONT zORder
+
+for (var i = 15; i >=0; i--) {
+    var bunny = new PIXI.Sprite(texture_green);
+    bunny.width = 50;
+    bunny.height = 50;
+    bunny.position.set(100 + 20 * i, 100 + 20 * i);
+    bunny.anchor.set(0.5);
+    bunnies.addChildZ(bunny, bunny.position.y);
+    subscribe(bunny);
+}
+
+app.ticker.add(() => {
+    bunnies.sortChildren();
+});
+
+function subscribe(obj) {
+    obj.interactive = true;
+    obj.on('mousedown', onDragStart)
+        .on('touchstart', onDragStart)
+        .on('mouseup', onDragEnd)
+        .on('mouseupoutside', onDragEnd)
+        .on('touchend', onDragEnd)
+        .on('touchendoutside', onDragEnd)
+        .on('mousemove', onDragMove)
+        .on('touchmove', onDragMove);
+}
+
+function onDragStart(event) {
+    if (!this.dragging) {
+        this.data = event.data;
+        this.dragging = true;
+        this.zOrder = FRONT;
+
+        this.scale.x *= 1.1;
+        this.scale.y *= 1.1;
+        this.dragPoint = event.data.getLocalPosition(this.parent);
+        this.dragPoint.x -= this.x;
+        this.dragPoint.y -= this.y;
+    }
+}
+
+function onDragEnd() {
+    if (this.dragging) {
+        this.dragging = false;
+        this.zOrder = this.position.y;
+        this.scale.x /= 1.1;
+        this.scale.y /= 1.1;
+        // set the interaction data to null
+        this.data = null;
+    }
+}
+
+function onDragMove() {
+    if (this.dragging) {
+        var newPosition = this.data.getLocalPosition(this.parent);
+        this.x = newPosition.x - this.dragPoint.x;
+        this.y = newPosition.y - this.dragPoint.y;
+    }
+}
+```
+
+## Hipster bring-to-front
 
 Use this one if you like ES6 and modern features and don't care about creating one extra function context per call,
 
